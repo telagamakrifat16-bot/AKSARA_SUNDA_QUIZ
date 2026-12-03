@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKSARA_SUNDA.EXE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sundanese&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050d09; --panel:#08160f; --g:#39ff88; --gd:#1b8a4e; --gdd:#0f4a2b;
+  --amber:#ffb000; --red:#ff4d5e;
+  --px:'Press Start 2P', 'Courier New', monospace;
+  --body:'VT323', 'Courier New', monospace;
+  --sunda:'Noto Sans Sundanese', 'Segoe UI Historic', sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--g);font-family:var(--body);font-size:24px;line-height:1.25}
+body{display:flex;justify-content:center;align-items:flex-start;padding:24px 14px 48px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.28}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px dashed var(--amber);outline-offset:3px}
+
+.term{position:relative;z-index:2;width:100%;max-width:760px;background:var(--panel);
+  border:4px solid var(--g);box-shadow:8px 8px 0 var(--gdd);text-shadow:0 0 6px rgba(57,255,136,.55)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:4px solid var(--g);
+  background:var(--gdd);font-family:var(--px);font-size:11px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;background:var(--g);display:block}
+.dots i:nth-child(2){background:var(--amber)} .dots i:nth-child(3){background:var(--red)}
+.bar .ttl{flex:1}
+.screen{padding:22px 20px 26px}
+[hidden]{display:none!important}
+
+/* boot */
+#bootlog{margin:0 0 20px;white-space:pre-wrap;min-height:11em;font:inherit}
+.cursor{display:inline-block;width:.6em;height:1em;background:var(--g);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--px);font-size:13px;padding:14px 18px;background:var(--bg);border:4px solid var(--g);
+  box-shadow:5px 5px 0 var(--gd);text-shadow:inherit;transition:transform .06s,box-shadow .06s}
+.btn:hover{background:var(--gdd)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--gd)}
+
+/* hud */
+.hud{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-bottom:18px;font-family:var(--px);font-size:10px}
+.meter{display:flex;gap:4px;align-items:center}
+.meter b{font-weight:normal;margin-right:6px}
+.seg{width:14px;height:14px;border:2px solid var(--gd);background:transparent}
+.seg.on{background:var(--g);border-color:var(--g)}
+.seg.bad{background:var(--red);border-color:var(--red)}
+.seg.cur{border-color:var(--amber);animation:blink 1s steps(1) infinite}
+
+/* stage */
+.stage{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-bottom:20px}
+#lock{width:140px;height:140px;image-rendering:pixelated;justify-self:center}
+#lock.shake{animation:shake .35s steps(2)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.q{border:4px solid var(--gd);padding:14px;text-align:center;background:var(--bg);min-height:190px;
+  display:flex;flex-direction:column;justify-content:center;gap:10px}
+#prompt{margin:0;font-size:26px}
+#glyph{font-family:var(--sunda);font-size:92px;line-height:1.25;color:var(--g);text-shadow:0 0 14px rgba(57,255,136,.8)}
+#glyph.word{font-size:72px}
+#glyph:empty{display:none}
+
+/* options */
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;background:var(--bg);
+  border:4px solid var(--g);box-shadow:5px 5px 0 var(--gd);font-size:28px;text-shadow:inherit}
+.opt kbd{font-family:var(--px);font-size:10px;border:2px solid currentColor;padding:5px 6px}
+.opt:hover:not(:disabled){background:var(--gdd)}
+.opt:active:not(:disabled){transform:translate(4px,4px);box-shadow:1px 1px 0 var(--gd)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--g);color:var(--bg);text-shadow:none}
+.opt.wrong{border-color:var(--red);color:var(--red);text-decoration:line-through;box-shadow:5px 5px 0 #5a1620}
+.opt.dim{opacity:.45}
+
+#fb{margin-top:20px;min-height:3.6em;border-left:6px solid var(--gd);padding-left:14px}
+#fb .head{font-family:var(--px);font-size:13px;margin-bottom:8px}
+#fb.ok .head{color:var(--g)} #fb.no .head{color:var(--red);text-shadow:0 0 6px rgba(255,77,94,.6)}
+#fb.no{border-color:var(--red)}
+#next{margin-top:18px}
+
+/* end */
+.end h1{font-family:var(--px);font-size:20px;margin:0 0 18px;line-height:1.5}
+.end.fail h1{color:var(--red);text-shadow:0 0 8px rgba(255,77,94,.6)}
+.end .rank{font-family:var(--px);font-size:14px;color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5);margin:0 0 14px;line-height:1.6}
+.end p{margin:0 0 22px;max-width:34em}
+
+@media (max-width:600px){
+  html,body{font-size:21px}
+  .stage{grid-template-columns:1fr}
+  #lock{width:112px;height:112px}
+  #glyph{font-size:76px}
+  #opts{grid-template-columns:1fr}
+  .screen{padding:18px 14px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<main class="term">
+  <header class="bar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="ttl">AKSARA_SUNDA.EXE</span>
+  </header>
+
+  <section id="boot" class="screen">
+    <pre id="bootlog" aria-live="polite"></pre>
+    <button id="start" class="btn" hidden>START HACK</button>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <div class="hud">
+      <div class="meter" id="nodes" aria-label="Progress"></div>
+      <div class="meter" id="trace" aria-label="Trace level"></div>
+    </div>
+    <div class="stage">
+      <canvas id="lock" width="14" height="14" aria-hidden="true"></canvas>
+      <div class="q">
+        <p id="prompt"></p>
+        <div id="glyph" lang="su"></div>
+      </div>
+    </div>
+    <div id="opts"></div>
+    <div id="fb" role="status" aria-live="polite"></div>
+    <button id="next" class="btn" hidden>NEXT NODE</button>
+  </section>
+
+  <section id="end" class="screen end" hidden>
+    <h1 id="endTitle"></h1>
+    <p class="rank" id="endRank"></p>
+    <p id="endText"></p>
+    <button id="again" class="btn">HACK AGAIN</button>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const api = (path, body) => fetch('/api/' + path, {
+  method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})
+}).then(r => r.json());
+
+/* ---------- pixel padlock sprite ---------- */
+const BODY = [
+  "..##########..","..#oooooooo#..","..#oooooooo#..","..#ooo##ooo#..",
+  "..#ooo##ooo#..","..#ooo##ooo#..","..#oooooooo#..","..#oooooooo#..","..##########.."
+];
+const SHACKLE = {
+  closed: ["....######....","...##....##...","...##....##...","...##....##...","...##....##..."],
+  open:   ["....######....","...##....##...","...##.........","...##.........","...##........."]
+};
+function drawLock(state){
+  const cv = $('#lock'), ctx = cv.getContext('2d');
+  const main = state === 'broken' ? '#ff4d5e' : state === 'open' ? '#39ff88' : '#39ff88';
+  const dim  = state === 'broken' ? '#5a1620' : '#0f4a2b';
+  const rows = SHACKLE[state === 'open' ? 'open' : 'closed'].concat(BODY);
+  ctx.clearRect(0,0,14,14);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    ctx.fillStyle = ch === '#' ? main : dim;
+    ctx.fillRect(x, y, 1, 1);
+  }));
+  if (state === 'broken'){            // crack
+    ctx.clearRect(7,5,1,1); ctx.clearRect(6,6,1,1); ctx.clearRect(7,7,1,1);
+    ctx.clearRect(6,8,1,1); ctx.clearRect(7,9,1,1);
+  }
+}
+
+/* ---------- Sundanese matrix rain ---------- */
+(function rain(){
+  const cv = $('#rain'), ctx = cv.getContext('2d');
+  const chars = [];
+  for (let i = 0x1B83; i <= 0x1BA0; i++) chars.push(String.fromCharCode(i));
+  for (let i = 0x1BB0; i <= 0x1BB9; i++) chars.push(String.fromCharCode(i));
+  const size = 20; let cols, drops;
+  function resize(){
+    cv.width = innerWidth; cv.height = innerHeight;
+    cols = Math.ceil(cv.width / size);
+    drops = Array.from({length: cols}, () => Math.random() * -40);
+  }
+  resize(); addEventListener('resize', resize);
+  function frame(){
+    ctx.fillStyle = 'rgba(5,13,9,.12)'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = '#39ff88'; ctx.font = size + 'px "Noto Sans Sundanese", sans-serif';
+    drops.forEach((y, i) => {
+      ctx.fillText(chars[Math.random()*chars.length|0], i*size, y*size);
+      drops[i] = y*size > cv.height && Math.random() > .975 ? 0 : y + 1;
+    });
+  }
+  if (reduce) { for (let i=0;i<60;i++) frame(); } else setInterval(frame, 70);
+})();
+
+/* ---------- boot sequence ---------- */
+const BOOT = [
+  "> BOOTING AKSARA_SUNDA v1.0 ...",
+  "> locating target: ARSIP NASKAH SUNDA",
+  "> firewall detected: 10 nodes, each locked by a symbol",
+  "> rule: decrypt the symbol to open the lock",
+  "> warning: 5 wrong guesses and the trace completes",
+  "> ready."
+];
+let bootTimer, bootDone = false;
+function runBoot(){
+  const log = $('#bootlog'); log.textContent = ''; bootDone = false;
+  $('#start').hidden = true;
+  let line = 0, ch = 0;
+  function finish(){
+    bootDone = true; clearTimeout(bootTimer);
+    log.innerHTML = BOOT.join('\n') + '\n<span class="cursor"></span>';
+    $('#start').hidden = false; $('#start').focus();
+  }
+  if (reduce) return finish();
+  (function tick(){
+    if (line >= BOOT.length) return finish();
+    log.textContent = BOOT.slice(0,line).join('\n') + (line ? '\n' : '') + BOOT[line].slice(0, ++ch);
+    if (ch >= BOOT[line].length){ line++; ch = 0; bootTimer = setTimeout(tick, 260); }
+    else bootTimer = setTimeout(tick, 16);
+  })();
+  $('#boot').onclick = () => { if (!bootDone) finish(); };
+}
+
+/* ---------- game ---------- */
+let token = null, total = 10, answered = false, current = null;
+const LETTERS = ['A','B','C','D'];
+
+function show(id){ ['boot','play','end'].forEach(s => $('#'+s).hidden = s !== id); }
+
+function renderHud(index, lives, results){
+  $('#nodes').innerHTML = '<b>NODE</b>' + Array.from({length: total}, (_, i) => {
+    const cls = results[i] === true ? 'on' : results[i] === false ? 'bad' : i === index-1 ? 'cur' : '';
+    return `<span class="seg ${cls}"></span>`;
+  }).join('');
+  const used = 5 - lives;
+  $('#trace').innerHTML = '<b>TRACE</b>' + Array.from({length: 5}, (_, i) =>
+    `<span class="seg ${i < used ? 'bad' : ''}"></span>`).join('');
+}
+
+let results = [], lives = 5, score = 0;
+
+async function start(){
+  const d = await api('start');
+  token = d.token; total = d.total; lives = d.lives; score = 0; results = [];
+  show('play'); showQuestion(d.question);
+}
+
+function showQuestion(q){
+  current = q; answered = false;
+  renderHud(q.index, lives, results);
+  drawLock('closed');
+  $('#prompt').textContent = q.prompt;
+  const g = $('#glyph'); g.textContent = q.glyph; g.className = q.glyph.length > 3 ? 'word' : '';
+  const box = $('#opts'); box.innerHTML = '';
+  q.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.dataset.i = i;
+    b.innerHTML = `<kbd>${LETTERS[i]}</kbd><span></span>`;
+    b.querySelector('span').textContent = o;
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  $('#fb').className = ''; $('#fb').innerHTML = '';
+  $('#next').hidden = true;
+}
+
+async function choose(i){
+  if (answered) return; answered = true;
+  const d = await api('answer', {token, choice: i});
+  if (d.error) { answered = false; return; }
+  lives = d.lives; score = d.score; results.push(d.correct);
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    const text = b.querySelector('span').textContent;
+    if (text === d.answer) b.classList.add('right');
+    else if (+b.dataset.i === i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  drawLock(d.correct ? 'open' : 'broken');
+  if (!d.correct && !reduce){ const l = $('#lock'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); }
+  renderHud(current.index, lives, results);
+  const fb = $('#fb'); fb.className = d.correct ? 'ok' : 'no';
+  fb.innerHTML = `<div class="head">${d.correct ? 'ACCESS GRANTED' : 'ACCESS DENIED'}</div><div></div>`;
+  fb.lastChild.textContent = (d.correct ? '' : `Answer: ${d.answer}. `) + d.explain;
+  const nb = $('#next');
+  nb.textContent = d.done ? (d.traced ? 'TRACE COMPLETE' : 'VIEW RESULT') : 'NEXT NODE';
+  nb.hidden = false; nb.focus();
+  nb.onclick = () => d.done ? finish(d) : next();
+}
+
+async function next(){
+  const d = await api('next', {token});
+  if (d.question) showQuestion(d.question);
+}
+
+function finish(d){
+  show('end');
+  const e = $('#end'); e.classList.toggle('fail', d.traced);
+  if (d.traced){
+    $('#endTitle').textContent = 'TRACED. CONNECTION LOST.';
+    $('#endRank').textContent = `Nodes cracked: ${score}/${total}`;
+    $('#endText').textContent = 'Five wrong guesses and the firewall found you. Review the symbols and try a fresh run. The questions are reshuffled each time.';
+  } else {
+    const rank = score === total ? 'ROOT' : score >= 8 ? 'ADMIN' : score >= 5 ? 'USER' : 'SCRIPT KIDDIE';
+    $('#endTitle').textContent = 'FIREWALL BREACHED';
+    $('#endRank').textContent = `Nodes cracked: ${score}/${total}\nRank: ${rank}`;
+    $('#endRank').style.whiteSpace = 'pre-line';
+    $('#endText').textContent = score === total
+      ? 'Flawless. You read Aksara Sunda like native code.'
+      : 'Run it again to push your rank higher. Each run draws different symbols.';
+  }
+  $('#again').focus();
+}
+
+$('#start').onclick = start;
+$('#again').onclick = () => { show('boot'); runBoot(); };
+
+addEventListener('keydown', e => {
+  if (!$('#play').hidden){
+    const k = e.key.toLowerCase(), idx = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k);
+    if (idx >= 0 && current && idx < current.options.length && !answered) choose(idx);
+  }
+});
+
+drawLock('closed');
+runBoot();
+</script>
+</body>
+</html>
